@@ -30,7 +30,7 @@ NEGATIVE_OPERATORS = [
     PropertyOperator.NOT_REGEX,
     PropertyOperator.NOT_ICONTAINS,
     # PropertyOperator.NOT_BETWEEN, # in the schema but not used anywhere
-    # PropertyOperator.NOT_IN,  # COHORT operator we don't need to handle it explicitly
+    # PropertyOperator.NOT_IN,  # COHORT operator - temporarily removed for debugging
 ]
 
 INVERSE_OPERATOR_FOR = {
