@@ -85,7 +85,7 @@ export const infiniteListLogic = kea<infiniteListLogicType>([
     connect((props: InfiniteListLogicProps) => ({
         values: [
             taxonomicFilterLogic(props),
-            ['searchQuery', 'value', 'groupType', 'taxonomicGroups', 'exactMatchItems'],
+            ['searchQuery', 'value', 'groupType', 'taxonomicGroups', 'topMatchItems'],
             teamLogic,
             ['currentTeamId'],
         ],
@@ -403,29 +403,24 @@ export const infiniteListLogic = kea<infiniteListLogicType>([
                 return createEmptyListStorage()
             },
         ],
-        exactMatchForQuery: [
+        topMatchForQuery: [
             (s) => [s.localItems, s.remoteItems, s.swappedInQuery, s.searchQuery, s.group],
             (localItems, remoteItems, swappedInQuery, searchQuery, group): TaxonomicDefinitionTypes | undefined => {
                 if (!searchQuery) {
                     return undefined
                 }
-                const lowerQuery = searchQuery.toLowerCase()
                 const remoteIsFresh = remoteItems.searchQuery === (swappedInQuery || searchQuery)
                 const results = remoteIsFresh ? [...localItems.results, ...remoteItems.results] : localItems.results
-                const count = remoteIsFresh ? localItems.count + remoteItems.count : localItems.count
-
-                const exactMatch = results.find((item) => group?.getName?.(item)?.toLowerCase() === lowerQuery)
-                const singleMatch = count === 1 ? results[0] : undefined
-                return exactMatch ?? singleMatch
+                return results.find((item) => !group?.getValue || group.getValue(item) != null)
             },
         ],
         items: [
-            (s) => [s.remoteItems, s.localItems, s.listGroupType, s.exactMatchItems],
-            (remoteItems, localItems, listGroupType, exactMatchItems) => {
-                const exactMatches = listGroupType === TaxonomicFilterGroupType.QuickFilters ? exactMatchItems : []
+            (s) => [s.remoteItems, s.localItems, s.listGroupType, s.topMatchItems],
+            (remoteItems, localItems, listGroupType, topMatchItems) => {
+                const topMatches = listGroupType === TaxonomicFilterGroupType.QuickFilters ? topMatchItems : []
                 return {
-                    results: [...localItems.results, ...remoteItems.results, ...exactMatches],
-                    count: localItems.count + remoteItems.count + exactMatches.length,
+                    results: [...localItems.results, ...remoteItems.results, ...topMatches],
+                    count: localItems.count + remoteItems.count + topMatches.length,
                     searchQuery: remoteItems.searchQuery || localItems.searchQuery,
                     originalQuery: remoteItems.originalQuery || localItems.originalQuery,
                     expandedCount: remoteItems.expandedCount,

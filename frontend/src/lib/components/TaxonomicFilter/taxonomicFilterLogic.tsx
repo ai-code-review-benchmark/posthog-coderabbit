@@ -285,6 +285,7 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
             groupType,
             results,
         }),
+        appendTopMatch: (item: TaxonomicDefinitionTypes & { group: TaxonomicFilterGroupType }) => ({ item }),
     })),
     reducers(({ props, selectors }) => ({
         searchQuery: [
@@ -314,6 +315,24 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
                 moveDown: () => false,
                 setActiveTab: () => true,
                 enableMouseInteractions: () => true,
+            },
+        ],
+        topMatchItems: [
+            [] as (TaxonomicDefinitionTypes & { group: TaxonomicFilterGroupType })[],
+            {
+                setSearchQuery: () => [],
+                appendTopMatch: (
+                    state: (TaxonomicDefinitionTypes & { group: TaxonomicFilterGroupType })[],
+                    { item }: { item: TaxonomicDefinitionTypes & { group: TaxonomicFilterGroupType } }
+                ) => {
+                    const existingIndex = state.findIndex((i) => i.group === item.group)
+                    if (existingIndex >= 0) {
+                        const next = [...state]
+                        next[existingIndex] = item
+                        return next
+                    }
+                    return [...state, item]
+                },
             },
         ],
     })),
@@ -1128,24 +1147,6 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
                     ])
                 ),
         ],
-        exactMatchItems: [
-            (s) => [
-                (state, props) => {
-                    if (s.activeTab(state, props) !== TaxonomicFilterGroupType.QuickFilters) {
-                        return []
-                    }
-                    const logics = s.infiniteListLogics(state, props)
-                    return Object.entries(logics)
-                        .filter(([type, logic]) => type !== TaxonomicFilterGroupType.QuickFilters && logic.isMounted())
-                        .map(([type, logic]) => {
-                            const match = logic.selectors.exactMatchForQuery(state, logic.props)
-                            return match ? { ...match, group: type as TaxonomicFilterGroupType } : null
-                        })
-                        .filter(Boolean)
-                },
-            ],
-            (exactMatchItems: (TaxonomicDefinitionTypes & { group: TaxonomicFilterGroupType })[]) => exactMatchItems,
-        ],
         infiniteListCounts: [
             (s) => [
                 (state, props) =>
@@ -1321,6 +1322,22 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
 
             if (activeTabHasNoResults && values.activeTab !== TaxonomicFilterGroupType.QuickFilters) {
                 actions.tabRight()
+            }
+
+            if (
+                values.activeTab === TaxonomicFilterGroupType.QuickFilters &&
+                groupType !== TaxonomicFilterGroupType.QuickFilters
+            ) {
+                const logic = values.infiniteListLogics[groupType]
+                if (logic?.isMounted()) {
+                    const match = logic.values.topMatchForQuery
+                    if (match) {
+                        actions.appendTopMatch({
+                            ...match,
+                            group: groupType as TaxonomicFilterGroupType,
+                        })
+                    }
+                }
             }
 
             // Update app-wide cached property metadata

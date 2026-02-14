@@ -511,7 +511,7 @@ describe('taxonomicFilterLogic', () => {
         })
     })
 
-    describe('QuickFilters shows exact matches from other groups', () => {
+    describe('QuickFilters shows top matches from other groups', () => {
         let quickLogic: ReturnType<typeof taxonomicFilterLogic.build>
         const eventsWithPageview: EventDefinition[] = [
             ...mockEventDefinitions,
@@ -562,17 +562,12 @@ describe('taxonomicFilterLogic', () => {
             {
                 query: '$pageview',
                 expectedMatchName: '$pageview',
-                description: 'exact name match promotes to QuickFilters',
+                description: 'single matching result is promoted',
             },
             {
-                query: '$autocapture',
-                expectedMatchName: '$autocapture',
-                description: 'another exact name match promotes to QuickFilters',
-            },
-            {
-                query: 'pageview',
-                expectedMatchName: '$pageview',
-                description: 'single result promotes even without exact name match',
+                query: 'event',
+                expectedMatchName: 'event1',
+                description: 'first of multiple matching results is promoted',
             },
         ])('$description (query=$query)', async ({ query, expectedMatchName }) => {
             expect(quickLogic.values.activeTab).toBe(TaxonomicFilterGroupType.QuickFilters)
@@ -585,7 +580,7 @@ describe('taxonomicFilterLogic', () => {
                 .clearHistory()
                 .toMatchValues({
                     activeTab: TaxonomicFilterGroupType.QuickFilters,
-                    exactMatchItems: [
+                    topMatchItems: [
                         expect.objectContaining({
                             name: expectedMatchName,
                             group: TaxonomicFilterGroupType.Events,
@@ -594,72 +589,19 @@ describe('taxonomicFilterLogic', () => {
                 })
         })
 
-        it('does not match when multiple results exist and none match exactly', async () => {
-            await expectLogic(quickLogic, () => {
-                quickLogic.actions.setSearchQuery('event')
-            })
-                .toDispatchActions(['setSearchQuery', 'infiniteListResultsReceived'])
-                .delay(1)
-                .clearHistory()
-                .toMatchValues({
-                    activeTab: TaxonomicFilterGroupType.QuickFilters,
-                    exactMatchItems: [],
-                })
-        })
-
-        it('promotes exact name match even when group returns multiple results', async () => {
-            useMocks({
-                get: {
-                    '/api/projects/:team/event_definitions': (res) => {
-                        const search = res.url.searchParams.get('search')
-                        const events = [
-                            ...eventsWithPageview,
-                            {
-                                id: 'uuid-pageview-complete',
-                                name: '$pageview_complete',
-                                description: 'Pageview complete event',
-                                tags: [],
-                                last_seen_at: '2022-01-24T21:32:38.359756Z',
-                            } as EventDefinition,
-                        ]
-                        const results = search
-                            ? events.filter((e) => e.name.toLowerCase().includes(search.toLowerCase()))
-                            : events
-                        return [200, { results, count: results.length }]
-                    },
-                },
-            })
-
-            await expectLogic(quickLogic, () => {
-                quickLogic.actions.setSearchQuery('$pageview')
-            })
-                .toDispatchActions(['setSearchQuery', 'infiniteListResultsReceived'])
-                .delay(1)
-                .clearHistory()
-                .toMatchValues({
-                    activeTab: TaxonomicFilterGroupType.QuickFilters,
-                    exactMatchItems: [
-                        expect.objectContaining({
-                            name: '$pageview',
-                            group: TaxonomicFilterGroupType.Events,
-                        }),
-                    ],
-                })
-        })
-
-        it('clears exact match items on new search', async () => {
+        it('clears top match items on new search', async () => {
             await expectLogic(quickLogic, () => {
                 quickLogic.actions.setSearchQuery('$pageview')
             })
                 .toDispatchActions(['setSearchQuery', 'infiniteListResultsReceived'])
                 .delay(1)
 
-            expect(quickLogic.values.exactMatchItems).toHaveLength(1)
+            expect(quickLogic.values.topMatchItems).toHaveLength(1)
 
             await expectLogic(quickLogic, () => {
                 quickLogic.actions.setSearchQuery('blog')
             }).toMatchValues({
-                exactMatchItems: [],
+                topMatchItems: [],
             })
         })
     })
