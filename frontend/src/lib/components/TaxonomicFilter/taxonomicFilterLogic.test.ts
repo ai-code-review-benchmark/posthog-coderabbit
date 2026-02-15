@@ -604,6 +604,41 @@ describe('taxonomicFilterLogic', () => {
                 topMatchItems: [],
             })
         })
+
+        it('promotes top match from groups without getValue', async () => {
+            // Set up logic with Internal Event Properties group (which has no getValue)
+            const logicProps: TaxonomicFilterLogicProps = {
+                taxonomicFilterLogicKey: 'testNoGetValue',
+                taxonomicGroupTypes: [
+                    TaxonomicFilterGroupType.QuickFilters,
+                    TaxonomicFilterGroupType.InternalEventProperties,
+                ],
+            }
+            const noGetValueLogic = taxonomicFilterLogic(logicProps)
+            noGetValueLogic.mount()
+            for (const listGroupType of logicProps.taxonomicGroupTypes) {
+                infiniteListLogic({ ...logicProps, listGroupType }).mount()
+            }
+
+            expect(noGetValueLogic.values.activeTab).toBe(TaxonomicFilterGroupType.QuickFilters)
+
+            await expectLogic(noGetValueLogic, () => {
+                noGetValueLogic.actions.setSearchQuery('activity')
+            })
+                .toDispatchActions(['setSearchQuery', 'infiniteListResultsReceived'])
+                .delay(1)
+                .clearHistory()
+                .toMatchValues({
+                    activeTab: TaxonomicFilterGroupType.QuickFilters,
+                    topMatchItems: [
+                        expect.objectContaining({
+                            group: TaxonomicFilterGroupType.InternalEventProperties,
+                        }),
+                    ],
+                })
+
+            noGetValueLogic.unmount()
+        })
     })
 
     describe('QuickFilters opt-in', () => {
