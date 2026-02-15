@@ -472,8 +472,12 @@ export const infiniteListLogic = kea<infiniteListLogicType>([
         setSearchQuery: async () => {
             if (values.hasRemoteDataSource) {
                 actions.loadRemoteItems({ offset: 0, limit: values.limit })
-            } else if (props.autoSelectItem) {
-                actions.setIndex(0)
+            } else {
+                // For local items, dispatch results received so parent logic can process them
+                actions.infiniteListResultsReceived(props.listGroupType, values.localItems)
+                if (props.autoSelectItem) {
+                    actions.setIndex(0)
+                }
             }
         },
         setEventOrdering: async () => {
@@ -483,8 +487,12 @@ export const infiniteListLogic = kea<infiniteListLogicType>([
 
             if (values.hasRemoteDataSource) {
                 actions.loadRemoteItems({ offset: 0, limit: values.limit })
-            } else if (props.autoSelectItem) {
-                actions.setIndex(0)
+            } else {
+                // For local items, dispatch results received so parent logic can process them
+                actions.infiniteListResultsReceived(props.listGroupType, values.localItems)
+                if (props.autoSelectItem) {
+                    actions.setIndex(0)
+                }
             }
         },
         moveUp: () => {
