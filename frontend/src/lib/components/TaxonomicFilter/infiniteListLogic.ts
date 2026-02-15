@@ -411,7 +411,20 @@ export const infiniteListLogic = kea<infiniteListLogicType>([
                 }
                 const remoteIsFresh = remoteItems.searchQuery === (swappedInQuery || searchQuery)
                 const results = remoteIsFresh ? [...localItems.results, ...remoteItems.results] : localItems.results
-                return results.find((item) => !group?.getValue || group.getValue(item) != null)
+                
+                // Find the first non-disabled item that has a valid value
+                return results.find((item) => {
+                    // Skip disabled items
+                    if (group?.getIsDisabled?.(item)) {
+                        return false
+                    }
+                    // If getValue is not defined, return the first non-disabled item
+                    if (!group?.getValue) {
+                        return true
+                    }
+                    // If getValue is defined, return the first item with a non-null value
+                    return group.getValue(item) != null
+                })
             },
         ],
         items: [
