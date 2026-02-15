@@ -606,9 +606,9 @@ describe('taxonomicFilterLogic', () => {
         })
 
         it('promotes top match from groups without getValue', async () => {
-            // Set up logic with Activity Log Properties group (which has no getValue)
+            // Set up logic with Internal Event Properties group (which has no getValue)
             // and provide options directly via optionsFromProp to ensure we have known data
-            const activityLogOptions = [
+            const internalEventProps = [
                 { name: 'activity_type', value: 'activity_type', group: TaxonomicFilterGroupType.EventProperties },
                 { name: 'scope', value: 'scope', group: TaxonomicFilterGroupType.EventProperties },
                 { name: 'item_id', value: 'item_id', group: TaxonomicFilterGroupType.EventProperties },
@@ -618,10 +618,10 @@ describe('taxonomicFilterLogic', () => {
                 taxonomicFilterLogicKey: 'testNoGetValue',
                 taxonomicGroupTypes: [
                     TaxonomicFilterGroupType.QuickFilters,
-                    TaxonomicFilterGroupType.ActivityLogProperties,
+                    TaxonomicFilterGroupType.InternalEventProperties,
                 ],
                 optionsFromProp: {
-                    [TaxonomicFilterGroupType.ActivityLogProperties]: activityLogOptions,
+                    [TaxonomicFilterGroupType.InternalEventProperties]: internalEventProps,
                 },
             }
             const noGetValueLogic = taxonomicFilterLogic(logicProps)
@@ -643,7 +643,7 @@ describe('taxonomicFilterLogic', () => {
                     topMatchItems: [
                         expect.objectContaining({
                             name: 'activity_type',
-                            group: TaxonomicFilterGroupType.ActivityLogProperties,
+                            group: TaxonomicFilterGroupType.InternalEventProperties,
                         }),
                     ],
                 })
