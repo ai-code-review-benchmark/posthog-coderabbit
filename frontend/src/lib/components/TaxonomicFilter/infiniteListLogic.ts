@@ -417,7 +417,7 @@ export const infiniteListLogic = kea<infiniteListLogicType>([
         items: [
             (s) => [s.remoteItems, s.localItems, s.listGroupType, s.topMatchItems],
             (remoteItems, localItems, listGroupType, topMatchItems) => {
-                const topMatches = listGroupType === TaxonomicFilterGroupType.QuickFilters ? topMatchItems : []
+                const topMatches = listGroupType === TaxonomicFilterGroupType.SuggestedFilters ? topMatchItems : []
                 return {
                     results: [...localItems.results, ...remoteItems.results, ...topMatches],
                     count: localItems.count + remoteItems.count + topMatches.length,

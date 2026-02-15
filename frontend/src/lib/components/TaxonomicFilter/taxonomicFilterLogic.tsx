@@ -297,8 +297,8 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
         activeTab: [
             (state: any): TaxonomicFilterGroupType => {
                 const groupTypes = selectors.taxonomicGroupTypes(state)
-                if (groupTypes.includes(TaxonomicFilterGroupType.QuickFilters)) {
-                    return TaxonomicFilterGroupType.QuickFilters
+                if (groupTypes.includes(TaxonomicFilterGroupType.SuggestedFilters)) {
+                    return TaxonomicFilterGroupType.SuggestedFilters
                 }
                 return selectors.groupType(state) || groupTypes[0]
             },
@@ -1325,8 +1325,8 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
             }
 
             if (
-                values.activeTab === TaxonomicFilterGroupType.QuickFilters &&
-                groupType !== TaxonomicFilterGroupType.QuickFilters
+                values.activeTab === TaxonomicFilterGroupType.SuggestedFilters &&
+                groupType !== TaxonomicFilterGroupType.SuggestedFilters
             ) {
                 const logic = values.infiniteListLogics[groupType]
                 if (logic?.isMounted()) {

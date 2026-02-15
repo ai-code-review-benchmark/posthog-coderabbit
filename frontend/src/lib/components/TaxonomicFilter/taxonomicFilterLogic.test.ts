@@ -228,7 +228,7 @@ describe('taxonomicFilterLogic', () => {
     })
 
     describe('buildQuickFilterSuggestions in property mode', () => {
-        const propertyModeGroupTypes = [TaxonomicFilterGroupType.QuickFilters, TaxonomicFilterGroupType.PageviewUrls]
+        const propertyModeGroupTypes = [TaxonomicFilterGroupType.SuggestedFilters, TaxonomicFilterGroupType.PageviewUrls]
 
         it.each([
             { query: '', expectedLength: 0, description: 'empty query returns empty array' },
@@ -328,7 +328,7 @@ describe('taxonomicFilterLogic', () => {
 
     describe('buildQuickFilterSuggestions in event mode', () => {
         const eventModeGroupTypes = [
-            TaxonomicFilterGroupType.QuickFilters,
+            TaxonomicFilterGroupType.SuggestedFilters,
             TaxonomicFilterGroupType.Events,
             TaxonomicFilterGroupType.Actions,
         ]
@@ -447,9 +447,9 @@ describe('taxonomicFilterLogic', () => {
     })
 
     describe('buildQuickFilterSuggestions filters by event existence', () => {
-        const propertyModeGroupTypes = [TaxonomicFilterGroupType.QuickFilters, TaxonomicFilterGroupType.PageviewUrls]
+        const propertyModeGroupTypes = [TaxonomicFilterGroupType.SuggestedFilters, TaxonomicFilterGroupType.PageviewUrls]
         const eventModeGroupTypes = [
-            TaxonomicFilterGroupType.QuickFilters,
+            TaxonomicFilterGroupType.SuggestedFilters,
             TaxonomicFilterGroupType.Events,
             TaxonomicFilterGroupType.Actions,
         ]
@@ -511,7 +511,7 @@ describe('taxonomicFilterLogic', () => {
         })
     })
 
-    describe('QuickFilters shows top matches from other groups', () => {
+    describe('SuggestedFilters shows top matches from other groups', () => {
         let quickLogic: ReturnType<typeof taxonomicFilterLogic.build>
         const eventsWithPageview: EventDefinition[] = [
             ...mockEventDefinitions,
@@ -542,7 +542,7 @@ describe('taxonomicFilterLogic', () => {
             const logicProps: TaxonomicFilterLogicProps = {
                 taxonomicFilterLogicKey: 'testQuickMatch',
                 taxonomicGroupTypes: [
-                    TaxonomicFilterGroupType.QuickFilters,
+                    TaxonomicFilterGroupType.SuggestedFilters,
                     TaxonomicFilterGroupType.Events,
                     TaxonomicFilterGroupType.Actions,
                 ],
@@ -570,7 +570,7 @@ describe('taxonomicFilterLogic', () => {
                 description: 'first of multiple matching results is promoted',
             },
         ])('$description (query=$query)', async ({ query, expectedMatchName }) => {
-            expect(quickLogic.values.activeTab).toBe(TaxonomicFilterGroupType.QuickFilters)
+            expect(quickLogic.values.activeTab).toBe(TaxonomicFilterGroupType.SuggestedFilters)
 
             await expectLogic(quickLogic, () => {
                 quickLogic.actions.setSearchQuery(query)
@@ -579,7 +579,7 @@ describe('taxonomicFilterLogic', () => {
                 .delay(1)
                 .clearHistory()
                 .toMatchValues({
-                    activeTab: TaxonomicFilterGroupType.QuickFilters,
+                    activeTab: TaxonomicFilterGroupType.SuggestedFilters,
                     topMatchItems: [
                         expect.objectContaining({
                             name: expectedMatchName,
@@ -617,7 +617,7 @@ describe('taxonomicFilterLogic', () => {
             const logicProps: TaxonomicFilterLogicProps = {
                 taxonomicFilterLogicKey: 'testNoGetValue',
                 taxonomicGroupTypes: [
-                    TaxonomicFilterGroupType.QuickFilters,
+                    TaxonomicFilterGroupType.SuggestedFilters,
                     TaxonomicFilterGroupType.InternalEventProperties,
                 ],
                 optionsFromProp: {
@@ -630,7 +630,7 @@ describe('taxonomicFilterLogic', () => {
                 infiniteListLogic({ ...logicProps, listGroupType }).mount()
             }
 
-            expect(noGetValueLogic.values.activeTab).toBe(TaxonomicFilterGroupType.QuickFilters)
+            expect(noGetValueLogic.values.activeTab).toBe(TaxonomicFilterGroupType.SuggestedFilters)
 
             await expectLogic(noGetValueLogic, () => {
                 noGetValueLogic.actions.setSearchQuery('activity')
@@ -639,7 +639,7 @@ describe('taxonomicFilterLogic', () => {
                 .delay(1)
                 .clearHistory()
                 .toMatchValues({
-                    activeTab: TaxonomicFilterGroupType.QuickFilters,
+                    activeTab: TaxonomicFilterGroupType.SuggestedFilters,
                     topMatchItems: [
                         expect.objectContaining({
                             name: 'activity_type',
@@ -652,31 +652,31 @@ describe('taxonomicFilterLogic', () => {
         })
     })
 
-    describe('QuickFilters opt-in', () => {
+    describe('SuggestedFilters opt-in', () => {
         it.each([
             {
-                groupTypes: [TaxonomicFilterGroupType.QuickFilters, TaxonomicFilterGroupType.Events],
+                groupTypes: [TaxonomicFilterGroupType.SuggestedFilters, TaxonomicFilterGroupType.Events],
                 flagValue: 'test',
                 expectQuickFilters: true,
-                description: 'includes QuickFilters when listed and flag enabled',
+                description: 'includes SuggestedFilters when listed and flag enabled',
             },
             {
-                groupTypes: [TaxonomicFilterGroupType.QuickFilters, TaxonomicFilterGroupType.Events],
+                groupTypes: [TaxonomicFilterGroupType.SuggestedFilters, TaxonomicFilterGroupType.Events],
                 flagValue: 'control',
                 expectQuickFilters: false,
-                description: 'excludes QuickFilters when listed but flag disabled',
+                description: 'excludes SuggestedFilters when listed but flag disabled',
             },
             {
                 groupTypes: [TaxonomicFilterGroupType.Events, TaxonomicFilterGroupType.Actions],
                 flagValue: 'test',
                 expectQuickFilters: false,
-                description: 'excludes QuickFilters when not listed even with flag enabled',
+                description: 'excludes SuggestedFilters when not listed even with flag enabled',
             },
             {
                 groupTypes: [TaxonomicFilterGroupType.EventProperties, TaxonomicFilterGroupType.PersonProperties],
                 flagValue: 'control',
                 expectQuickFilters: false,
-                description: 'breakdown-like contexts without QuickFilters stay without it',
+                description: 'breakdown-like contexts without SuggestedFilters stay without it',
             },
         ])('$description', ({ groupTypes, flagValue, expectQuickFilters }) => {
             featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.TAXONOMIC_QUICK_FILTERS]: flagValue })
@@ -688,7 +688,7 @@ describe('taxonomicFilterLogic', () => {
             const testLogic = taxonomicFilterLogic(testLogicProps)
             testLogic.mount()
 
-            expect(testLogic.values.taxonomicGroupTypes.includes(TaxonomicFilterGroupType.QuickFilters)).toBe(
+            expect(testLogic.values.taxonomicGroupTypes.includes(TaxonomicFilterGroupType.SuggestedFilters)).toBe(
                 expectQuickFilters
             )
 
